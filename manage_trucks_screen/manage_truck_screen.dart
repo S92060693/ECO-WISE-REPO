@@ -285,3 +285,195 @@ class _ManageTrucksScreenState extends State<ManageTrucksScreen> {
                                           side: const BorderSide(
                                             color: primaryGreen,
                                           ),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(10),
+                                          ),
+                                        ),
+                                        child: const Text('Cancel'),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                ],
+                                Expanded(
+                                  flex: 2,
+                                  child: SizedBox(
+                                    height: 46,
+                                    child: ElevatedButton(
+                                      onPressed: availableDrivers.isEmpty
+                                          ? null
+                                          : () => _submit(availableDrivers),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: primaryYellow,
+                                        foregroundColor: primaryGreen,
+                                        elevation: 0,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(10),
+                                        ),
+                                      ),
+                                      child: Text(
+                                        _editingTruckId != null
+                                            ? 'Save Changes'
+                                            : 'Add Truck',
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }
+
+                  if (allTrucks.isEmpty) {
+                    return const EcoWiseEmptyStateCard(
+                      icon: Icons.local_shipping_outlined,
+                      title: 'No assigned trucks yet',
+                      message: 'Add a truck and assign an approved driver.',
+                    );
+                  }
+
+                  return Column(
+                    children: List.generate(allTrucks.length, (index) {
+                      final truck = allTrucks[index];
+                      return Padding(
+                        padding: EdgeInsets.only(
+                          bottom: index == allTrucks.length - 1 ? 0 : 12,
+                        ),
+                        child: Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: borderTint),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Text(
+                                    truck.regNo,
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w800,
+                                      color: primaryGreen,
+                                    ),
+                                  ),
+                                  const Spacer(),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: primaryYellow,
+                                      borderRadius: BorderRadius.circular(999),
+                                    ),
+                                    child: Text(
+                                      truck.model,
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.bold,
+                                        color: primaryGreen,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Assigned Driver: ${truck.driverName}',
+                                style: const TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.black87,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Added: ${formatEcoWiseDate(truck.createdAt)}',
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  TextButton.icon(
+                                    onPressed: () => _startEdit(truck),
+                                    icon: const Icon(
+                                      Icons.edit_outlined,
+                                      size: 17,
+                                    ),
+                                    label: const Text('Edit'),
+                                    style: TextButton.styleFrom(
+                                      foregroundColor: primaryGreen,
+                                    ),
+                                  ),
+                                  TextButton.icon(
+                                    onPressed: () => _confirmDelete(truck),
+                                    icon: const Icon(
+                                      Icons.delete_outline,
+                                      size: 17,
+                                    ),
+                                    label: const Text('Delete'),
+                                    style: TextButton.styleFrom(
+                                      foregroundColor: Colors.red,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }),
+                  );
+                },
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _tabPill(int index, String label) {
+    const primaryGreen = EcoWiseSubscreenScaffold.primaryGreen;
+    const primaryYellow = EcoWiseSubscreenScaffold.primaryYellow;
+    final selected = _selectedTab == index;
+
+    return Expanded(
+      child: InkWell(
+        onTap: () => setState(() => _selectedTab = index),
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 11),
+          decoration: BoxDecoration(
+            color: selected ? primaryGreen : const Color(0xFFECECEC),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+              color: selected ? primaryYellow : primaryGreen,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
