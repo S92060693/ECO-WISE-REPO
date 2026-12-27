@@ -53,3 +53,27 @@ class _ManageTrucksScreenState extends State<ManageTrucksScreen> {
       );
       return;
     }
+    
+    final driver =
+        availableDrivers.firstWhere((d) => d.id == _selectedDriverId);
+    final error = _editingTruckId != null
+        ? EcoWiseStore.updateTruck(
+            id: _editingTruckId!,
+            regNo: _regNoController.text,
+            model: _selectedModel!,
+            driverId: driver.id,
+            driverName: driver.fullName,
+          )
+        : EcoWiseStore.addTruck(
+            regNo: _regNoController.text,
+            model: _selectedModel!,
+            driverId: driver.id,
+            driverName: driver.fullName,
+          );
+
+    if (error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error)),
+      );
+      return;
+    }
