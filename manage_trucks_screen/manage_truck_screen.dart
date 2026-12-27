@@ -25,3 +25,31 @@ class _ManageTrucksScreenState extends State<ManageTrucksScreen> {
     _regNoController.dispose();
     super.dispose();
   }
+  void _resetForm() {
+    _regNoController.clear();
+    _formKey.currentState?.reset();
+    setState(() {
+      _selectedModel = null;
+      _selectedDriverId = null;
+      _editingTruckId = null;
+    });
+  }
+
+  void _startEdit(TruckRecord truck) {
+    setState(() {
+      _editingTruckId = truck.id;
+      _regNoController.text = truck.regNo;
+      _selectedModel = truck.model;
+      _selectedDriverId = truck.driverId;
+      _selectedTab = 0;
+    });
+  }
+
+  void _submit(List<DriverAccountRecord> availableDrivers) {
+    if (!_formKey.currentState!.validate()) return;
+    if (_selectedModel == null || _selectedDriverId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please select model and driver.')),
+      );
+      return;
+    }
