@@ -142,6 +142,15 @@ Future<void> _openWasteCategoryDropUp() async {
                 iconColor: const Color(0xFF145B99),
                 textColor: const Color(0xFF145B99),
               ),
+
+              _dashboardStatCard(
+                icon: Icons.assignment_turned_in_outlined,
+                value: '96',
+                title: 'Completed Collections',
+                backgroundColor: const Color(0xFFF0E9FF),
+                iconColor: const Color(0xFF7042A5),
+                textColor: const Color(0xFF7042A5),
+              ),
             ],
           ),
 
