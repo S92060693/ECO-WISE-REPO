@@ -141,3 +141,13 @@ class _ManageTrucksScreenState extends State<ManageTrucksScreen> {
           builder: (_) => const AdminNotificationsScreen(),
         ),
       ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              _tabPill(0, _editingTruckId != null ? 'Edit Truck' : 'Add Truck'),
+              const SizedBox(width: 8),
+              _tabPill(1, 'Assigned Trucks'),
+            ],
+          ),
