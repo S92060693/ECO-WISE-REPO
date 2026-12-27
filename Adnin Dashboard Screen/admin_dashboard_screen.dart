@@ -174,6 +174,42 @@ Future<void> _openWasteCategoryDropUp() async {
 
           const SizedBox(height: 25),
 
+          // ======================================================
+          // MANAGEMENT BUTTONS
+          // ======================================================
+
+          GridView.count(
+            crossAxisCount: 2,
+
+            crossAxisSpacing: 10,
+
+            mainAxisSpacing: 10,
+
+            childAspectRatio: 2.15,
+
+            shrinkWrap: true,
+
+            physics: const NeverScrollableScrollPhysics(),
+
+            children: [
+
+              _dashboardActionButton(
+                icon: Icons.assignment_outlined,
+                title: 'Manage Requests',
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (context) => const ManageRequestsScreen(),
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 15),
+
         ],
       ),
     );
@@ -248,6 +284,67 @@ Future<void> _openWasteCategoryDropUp() async {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  // ============================================================
+  // DASHBOARD MANAGEMENT BUTTON
+  // ============================================================
+
+  Widget _dashboardActionButton({
+    required IconData icon,
+    required String title,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: primaryYellow,
+
+      borderRadius: BorderRadius.circular(9),
+
+      child: InkWell(
+        onTap: onTap,
+
+        borderRadius: BorderRadius.circular(9),
+
+        child: Container(
+          alignment: Alignment.center,
+
+          padding: const EdgeInsets.symmetric(
+            horizontal: 8,
+            vertical: 8,
+          ),
+
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+
+              Icon(
+                icon,
+                color: primaryGreen,
+                size: 26,
+              ),
+
+              const SizedBox(height: 4),
+
+              Text(
+                title,
+
+                textAlign: TextAlign.center,
+
+                maxLines: 1,
+
+                overflow: TextOverflow.ellipsis,
+
+                style: TextStyle(
+                  color: primaryGreen,
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
