@@ -248,3 +248,40 @@ class _ManageTrucksScreenState extends State<ManageTrucksScreen> {
                                   borderSide: BorderSide.none,
                                 ),
                               ),
+                              items: availableDrivers
+                                  .map(
+                                    (driver) => DropdownMenuItem<String>(
+                                      value: driver.id,
+                                      child: Text(driver.fullName),
+                                    ),
+                                  )
+                                  .toList(),
+                              onChanged: (v) =>
+                                  setState(() => _selectedDriverId = v),
+                              validator: (v) =>
+                                  (v == null || v.isEmpty) ? 'Required' : null,
+                            ),
+                            if (availableDrivers.isEmpty) ...[
+                              const SizedBox(height: 8),
+                              const Text(
+                                'All approved drivers are already assigned to trucks.',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.redAccent,
+                                ),
+                              ),
+                            ],
+                            const SizedBox(height: 18),
+                            Row(
+                              children: [
+                                if (_editingTruckId != null) ...[
+                                  Expanded(
+                                    child: SizedBox(
+                                      height: 46,
+                                      child: OutlinedButton(
+                                        onPressed: _resetForm,
+                                        style: OutlinedButton.styleFrom(
+                                          foregroundColor: primaryGreen,
+                                          side: const BorderSide(
+                                            color: primaryGreen,
+                                          ),
