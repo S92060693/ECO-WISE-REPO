@@ -257,6 +257,30 @@ Future<void> _openWasteCategoryDropUp() async {
     );
   }
 
+  // ============================================================
+  // SELECT SCREEN
+  // ============================================================
+
+  Widget _buildSelectedScreen() {
+    switch (selectedBottomNavIndex) {
+
+      case 0:
+        return _buildHomeScreen();
+
+      case 1:
+        return _buildLiveMapScreen();
+
+      case 2:
+        return _buildReportsScreen();
+
+      case 3:
+        return _buildAccountScreen();
+
+      default:
+        return _buildHomeScreen();
+    }
+  }
+
   Widget _buildHomeScreen() {
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 15),
