@@ -257,6 +257,19 @@ Future<void> _openWasteCategoryDropUp() async {
                   );
                 },
               ),
+
+              _dashboardActionButton(
+                icon: Icons.local_shipping_outlined,
+                title: 'Manage Trucks',
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (context) => const ManageTrucksScreen(),
+                    ),
+                  );
+                },
+              ),
               
             ],
           ),
