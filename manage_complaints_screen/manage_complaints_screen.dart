@@ -157,4 +157,46 @@ class _ManageComplaintsScreenState extends State<ManageComplaintsScreen> {
       ),
     );
   }
+Widget _buildResidentComplaintsList() {
+    return ValueListenableBuilder<List<ComplaintRecord>>(
+      valueListenable: ComplaintHistoryStore.complaints,
+      builder: (context, items, _) {
+        if (items.isEmpty) {
+          return const EcoWiseEmptyStateCard(
+            icon: Icons.report_problem_outlined,
+            title: 'No resident complaints',
+            message: 'Submitted resident complaints will appear here.',
+          );
+        }
 
+        return Column(
+          children: List.generate(items.length, (index) {
+            final item = items[index];
+            final locationText =
+                item.location.isNotEmpty ? item.location : item.mapLink;
+            final isPending = item.status.toLowerCase() == 'pending';
+
+            return Padding(
+              padding: EdgeInsets.only(
+                bottom: index == items.length - 1 ? 0 : 12,
+              ),
+              child: _complaintActionCard(
+                id: item.id,
+                title: item.issueTypes.join(', '),
+                details: item.details,
+                meta: locationText.isNotEmpty
+                    ? '$locationText • ${formatEcoWiseDate(item.submittedAt)}'
+                    : formatEcoWiseDate(item.submittedAt),
+                status: item.status,
+                adminNote: item.adminNote,
+                isPending: isPending,
+                controller: _controllerFor('R_${item.id}'),
+                onDone: () => _updateResidentComplaint(item, 'Done'),
+                onDecline: () => _updateResidentComplaint(item, 'Declined'),
+              ),
+            );
+          }),
+        );
+      },
+    );
+  }
