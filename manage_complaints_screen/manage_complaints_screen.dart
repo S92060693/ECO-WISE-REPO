@@ -366,3 +366,57 @@ Widget _buildResidentComplaintsList() {
                           borderRadius: BorderRadius.circular(10),
                         ),
                       ),
+child: const Text(
+                        'Decline',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: SizedBox(
+                    height: 44,
+                    child: ElevatedButton(
+                      onPressed: onDone,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: primaryGreen,
+                        foregroundColor: primaryYellow,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      child: const Text(
+                        'Done',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ] else if (adminNote.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: EcoWiseSubscreenScaffold.cardBackgroundColor,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                isDeclined ? 'Decline Reason: $adminNote' : 'Note: $adminNote',
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: primaryGreen,
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
