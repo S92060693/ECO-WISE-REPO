@@ -284,7 +284,18 @@ Future<void> _openWasteCategoryDropUp() async {
                 },
               ),
 
-              
+              _dashboardActionButton(
+                icon: Icons.notifications_active_outlined,
+                title: 'Manage Notifications',
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (context) => const AdminNotificationsScreen(),
+                    ),
+                  );
+                },
+              ),
             ],
           ),
 
