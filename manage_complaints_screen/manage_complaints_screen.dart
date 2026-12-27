@@ -249,3 +249,80 @@ Widget _buildResidentComplaintsList() {
       },
     );
   }
+  
+  Widget _complaintActionCard({
+    required String id,
+    required String title,
+    required String details,
+    required String meta,
+    required String status,
+    required String adminNote,
+    required bool isPending,
+    required TextEditingController controller,
+    required VoidCallback onDone,
+    required VoidCallback onDecline,
+  }) {
+    const primaryGreen = EcoWiseSubscreenScaffold.primaryGreen;
+    const primaryYellow = EcoWiseSubscreenScaffold.primaryYellow;
+    const borderTint = EcoWiseSubscreenScaffold.borderTint;
+    final isDeclined = status.toLowerCase() == 'declined';
+    final isDone = status.toLowerCase() == 'done';
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: borderTint),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                id,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.black54,
+                ),
+              ),
+              const Spacer(),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: isDeclined
+                      ? Colors.red.withValues(alpha: 0.12)
+                      : (isDone ? primaryGreen : primaryYellow),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  status,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: isDeclined
+                        ? Colors.red.shade800
+                        : (isDone ? primaryYellow : primaryGreen),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: primaryGreen,
+            ),
+          ),
+          if (details.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              details,
+              style: const TextStyle(fontSize: 13, color: Colors.black87),
+            ),
