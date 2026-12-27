@@ -205,6 +205,20 @@ Future<void> _openWasteCategoryDropUp() async {
                   );
                 },
               ),
+
+              _dashboardActionButton(
+                icon: Icons.report_problem_outlined,
+                title: 'Manage Complaints',
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (context) => const ManageComplaintsScreen(),
+                    ),
+                  );
+                },
+              ),
+              
             ],
           ),
 
