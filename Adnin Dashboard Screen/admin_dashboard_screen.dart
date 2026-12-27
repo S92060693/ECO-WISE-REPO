@@ -124,11 +124,93 @@ Future<void> _openWasteCategoryDropUp() async {
                 iconColor: const Color(0xFF176B45),
                 textColor: const Color(0xFF176B45),
               ),
+
+              _dashboardStatCard(
+                icon: Icons.pending_actions,
+                value: '24',
+                title: 'Pending Requests',
+                backgroundColor: orangeColor,
+                iconColor: const Color(0xFF9A6400),
+                textColor: const Color(0xFF9A6400),
+              ),
             ],
           ),
 
           const SizedBox(height: 25),
 
+        ],
+      ),
+    );
+  }
+
+  // ============================================================
+  // DASHBOARD STATISTICS CARD
+  // ============================================================
+
+  Widget _dashboardStatCard({
+    required IconData icon,
+    required String value,
+    required String title,
+    required Color backgroundColor,
+    required Color iconColor,
+    required Color textColor,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 12,
+        vertical: 9,
+      ),
+
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(7),
+      ),
+
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+
+        mainAxisAlignment: MainAxisAlignment.center,
+
+        children: [
+
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+
+            children: [
+
+              Text(
+                value,
+
+                style: TextStyle(
+                  fontSize: 32,
+                  fontWeight: FontWeight.bold,
+                  color: textColor,
+                ),
+              ),
+
+              Icon(
+                icon,
+                color: iconColor,
+                size: 30,
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 5),
+
+          Text(
+            title,
+
+            maxLines: 1,
+
+            overflow: TextOverflow.ellipsis,
+
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: textColor,
+            ),
+          ),
         ],
       ),
     );
