@@ -134,3 +134,25 @@ class _ManageResidentsScreenState extends State<ManageResidentsScreen> {
               _tabPill(2, 'Disapproved'),
             ],
           ),
+          const SizedBox(height: 14),
+          ValueListenableBuilder<List<ResidentAccountRecord>>(
+            valueListenable: EcoWiseStore.residents,
+            builder: (context, allResidents, _) {
+              final targetStatus = _selectedTab == 0
+                  ? AccountApprovalStatus.pending
+                  : (_selectedTab == 1
+                      ? AccountApprovalStatus.approved
+                      : AccountApprovalStatus.disapproved);
+              final items = allResidents
+                  .where((r) => r.status == targetStatus)
+                  .toList();
+
+              if (items.isEmpty) {
+                final label =
+                    ['pending', 'approved', 'disapproved'][_selectedTab];
+                return EcoWiseEmptyStateCard(
+                  icon: Icons.groups_outlined,
+                  title: 'No $label residents',
+                  message: 'Resident accounts in this section will appear here.',
+                );
+              }
