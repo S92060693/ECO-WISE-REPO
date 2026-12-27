@@ -270,6 +270,20 @@ Future<void> _openWasteCategoryDropUp() async {
                   );
                 },
               ),
+
+              _dashboardActionButton(
+                icon: Icons.groups_outlined,
+                title: 'Manage Residents',
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (context) => const ManageResidentsScreen(),
+                    ),
+                  );
+                },
+              ),
+
               
             ],
           ),
