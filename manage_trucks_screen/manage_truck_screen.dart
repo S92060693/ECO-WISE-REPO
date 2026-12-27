@@ -124,3 +124,20 @@ class _ManageTrucksScreenState extends State<ManageTrucksScreen> {
       EcoWiseStore.deleteTruck(truck.id);
     }
   }
+@override
+  Widget build(BuildContext context) {
+    const primaryGreen = EcoWiseSubscreenScaffold.primaryGreen;
+    const primaryYellow = EcoWiseSubscreenScaffold.primaryYellow;
+    const borderTint = EcoWiseSubscreenScaffold.borderTint;
+
+    return EcoWiseSubscreenScaffold(
+      title: 'Manage Trucks',
+      subtitle: 'Add trucks, assign one driver per truck, or manage the fleet.',
+      icon: Icons.local_shipping_outlined,
+      showNotificationDot: false,
+      onNotificationsTap: () => Navigator.push(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => const AdminNotificationsScreen(),
+        ),
+      ),
