@@ -77,3 +77,35 @@ class _ManageTrucksScreenState extends State<ManageTrucksScreen> {
       );
       return;
     }
+     ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          _editingTruckId != null
+              ? 'Truck updated successfully'
+              : 'Truck added and assigned to ${driver.fullName}',
+        ),
+      ),
+    );
+    _resetForm();
+    setState(() => _selectedTab = 1);
+  }
+
+  Future<void> _confirmDelete(TruckRecord truck) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text(
+          'Delete Truck',
+          style: TextStyle(
+            color: EcoWiseSubscreenScaffold.primaryGreen,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        content: Text('Delete truck ${truck.regNo} (${truck.model})?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
