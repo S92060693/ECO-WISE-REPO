@@ -231,6 +231,19 @@ Future<void> _openWasteCategoryDropUp() async {
                   );
                 },
               ),
+
+               _dashboardActionButton(
+                icon: Icons.calendar_month_outlined,
+                title: 'Collection Schedule',
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (context) => const CollectionScheduleScreen(),
+                    ),
+                  );
+                },
+              ),
               
             ],
           ),
