@@ -88,6 +88,175 @@ Future<void> _openWasteCategoryDropUp() async {
     );
   }
 
+  // ============================================================
+  // BUILD
+  // ============================================================
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+
+      // ==========================================================
+      // APP BAR
+      // ==========================================================
+
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(65),
+
+        child: AppBar(
+          backgroundColor: primaryGreen,
+          elevation: 0,
+          automaticallyImplyLeading: false,
+          titleSpacing: 16,
+
+          title: Image.asset(
+            'assets/images/eco_wise_white_logo.png',
+            height: 40,
+            fit: BoxFit.contain,
+
+            errorBuilder: (context, error, stackTrace) {
+              return RichText(
+                text: TextSpan(
+                  children: [
+                    const TextSpan(
+                      text: 'ECO ',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    TextSpan(
+                      text: 'WISE',
+                      style: TextStyle(
+                        color: primaryYellow,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+
+          actions: [
+
+            // User Chats Icon
+            IconButton(
+              onPressed: () => EcoWiseNavigation.openChat(
+                context,
+                role: ChatSenderRole.admin,
+              ),
+              icon: const Icon(
+                Icons.chat_outlined,
+                color: Colors.white,
+                size: 25,
+              ),
+            ),
+
+            // Notification Icon (no red dot)
+            IconButton(
+              onPressed: () => EcoWiseNavigation.openNotifications(
+                context,
+                role: ChatSenderRole.admin,
+              ),
+              icon: const Icon(
+                Icons.notifications_active_outlined,
+                color: Colors.white,
+                size: 26,
+              ),
+            ),
+
+            const SizedBox(width: 5),
+          ],
+        ),
+      ),
+
+      // ==========================================================
+      // BODY
+      // ==========================================================
+
+      body: SafeArea(
+        child: _buildSelectedScreen(),
+      ),
+
+      // ==========================================================
+      // BOTTOM NAVIGATION BAR
+      // ==========================================================
+
+      bottomNavigationBar: Container(
+        height: 82,
+        margin: const EdgeInsets.only(
+          left: 12,
+          right: 12,
+          bottom: 20,
+        ),
+
+        decoration: BoxDecoration(
+          color: primaryGreen,
+          borderRadius: BorderRadius.circular(18),
+        ),
+
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(18),
+
+          child: BottomNavigationBar(
+            currentIndex: selectedBottomNavIndex,
+
+            onTap: onBottomNavigationTap,
+
+            backgroundColor: primaryGreen,
+
+            type: BottomNavigationBarType.fixed,
+
+            selectedItemColor: primaryYellow,
+
+            unselectedItemColor: Colors.white,
+
+            elevation: 0,
+
+            iconSize: 32,
+
+            selectedLabelStyle: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+            ),
+
+            unselectedLabelStyle: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+            ),
+
+            items: const [
+
+              BottomNavigationBarItem(
+                icon: Icon(Icons.home_rounded),
+                label: 'Home',
+              ),
+
+              BottomNavigationBarItem(
+                icon: Icon(Icons.map_outlined),
+                label: 'Live Map',
+              ),
+
+              BottomNavigationBarItem(
+                icon: Icon(Icons.bar_chart_rounded),
+                label: 'Reports',
+              ),
+
+              BottomNavigationBarItem(
+                icon: Icon(Icons.manage_accounts_outlined),
+                label: 'Account',
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildHomeScreen() {
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 15),
