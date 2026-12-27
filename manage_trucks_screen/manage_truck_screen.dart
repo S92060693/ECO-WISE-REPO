@@ -151,3 +151,58 @@ class _ManageTrucksScreenState extends State<ManageTrucksScreen> {
               _tabPill(1, 'Assigned Trucks'),
             ],
           ),
+          const SizedBox(height: 14),
+          ValueListenableBuilder<List<TruckRecord>>(
+            valueListenable: EcoWiseStore.trucks,
+            builder: (context, allTrucks, _) {
+              return ValueListenableBuilder<List<DriverAccountRecord>>(
+                valueListenable: EcoWiseStore.drivers,
+                builder: (context, allDrivers, _) {
+                  if (_selectedTab == 0) {
+                    final takenDriverIds = allTrucks
+                        .where((t) => t.id != _editingTruckId)
+                        .map((t) => t.driverId)
+                        .toSet();
+                    final availableDrivers = allDrivers
+                        .where(
+                          (d) =>
+                              d.status == AccountApprovalStatus.approved &&
+                              !takenDriverIds.contains(d.id),
+                        )
+                        .toList();
+
+                    final driverDropdownValue = availableDrivers
+                            .any((d) => d.id == _selectedDriverId)
+                        ? _selectedDriverId
+                        : null;
+
+                    return Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: borderTint),
+                      ),
+                      child: Form(
+                        key: _formKey,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            TextFormField(
+                              controller: _regNoController,
+                              textCapitalization: TextCapitalization.characters,
+                              onTapOutside: (_) =>
+                                  FocusManager.instance.primaryFocus?.unfocus(),
+                              decoration: InputDecoration(
+                                labelText: 'Reg No (e.g. LB-0011) *',
+                                filled: true,
+                                fillColor: const Color(0xFFECECEC),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: BorderSide.none,
+                                ),
+                              ),
+                              validator: (v) => (v == null || v.trim().isEmpty)
+                                  ? 'Required'
+                                  : null,
+                            ),
