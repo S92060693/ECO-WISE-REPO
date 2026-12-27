@@ -218,6 +218,19 @@ Future<void> _openWasteCategoryDropUp() async {
                   );
                 },
               ),
+
+              _dashboardActionButton(
+                icon: Icons.add_task_rounded,
+                title: 'Assign Collection',
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (context) => const AssignCollectionScreen(),
+                    ),
+                  );
+                },
+              ),
               
             ],
           ),
