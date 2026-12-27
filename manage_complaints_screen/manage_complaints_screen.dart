@@ -326,3 +326,28 @@ Widget _buildResidentComplaintsList() {
               details,
               style: const TextStyle(fontSize: 13, color: Colors.black87),
             ),
+             ],
+          const SizedBox(height: 6),
+          Text(
+            meta,
+            style: const TextStyle(fontSize: 11.5, color: Colors.black54),
+          ),
+          if (isPending) ...[
+            const SizedBox(height: 12),
+            TextField(
+              controller: controller,
+              maxLines: 2,
+              onTapOutside: (_) =>
+                  FocusManager.instance.primaryFocus?.unfocus(),
+              decoration: InputDecoration(
+                hintText: 'Add note (required for Done & Decline) *',
+                hintStyle: const TextStyle(fontSize: 12),
+                filled: true,
+                fillColor: const Color(0xFFECECEC),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide.none,
+                ),
+                contentPadding: const EdgeInsets.all(12),
+              ),
+            ),
