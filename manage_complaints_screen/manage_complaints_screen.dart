@@ -200,3 +200,52 @@ Widget _buildResidentComplaintsList() {
       },
     );
   }
+  Widget _buildDriverComplaintsList() {
+    return ValueListenableBuilder<List<DriverComplaintRecord>>(
+      valueListenable: EcoWiseStore.driverComplaints,
+      builder: (context, items, _) {
+        if (items.isEmpty) {
+          return const EcoWiseEmptyStateCard(
+            icon: Icons.local_shipping_outlined,
+            title: 'No driver complaints',
+            message: 'Issues reported by truck drivers will appear here.',
+          );
+        }
+
+        return Column(
+          children: List.generate(items.length, (index) {
+            final item = items[index];
+            final statusText = item.status == AdminComplaintStatus.done
+                ? 'Done'
+                : (item.status == AdminComplaintStatus.declined
+                    ? 'Declined'
+                    : 'Pending');
+
+            return Padding(
+              padding: EdgeInsets.only(
+                bottom: index == items.length - 1 ? 0 : 12,
+              ),
+              child: _complaintActionCard(
+                id: item.id,
+                title: '${item.issueType} (${item.driverName})',
+                details: item.details,
+                meta: formatEcoWiseDate(item.createdAt),
+                status: statusText,
+                adminNote: item.adminNote,
+                isPending: item.status == AdminComplaintStatus.pending,
+                controller: _controllerFor('D_${item.id}'),
+                onDone: () => _updateDriverComplaint(
+                  item,
+                  AdminComplaintStatus.done,
+                ),
+                onDecline: () => _updateDriverComplaint(
+                  item,
+                  AdminComplaintStatus.declined,
+                ),
+              ),
+            );
+          }),
+        );
+      },
+    );
+  }
