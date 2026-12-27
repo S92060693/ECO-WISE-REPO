@@ -160,6 +160,15 @@ Future<void> _openWasteCategoryDropUp() async {
                 iconColor: const Color(0xFFB83232),
                 textColor: const Color(0xFFB83232),
               ),
+
+              _dashboardStatCard(
+                icon: Icons.error_outline_rounded,
+                value: '04',
+                title: 'Complaints',
+                backgroundColor: const Color(0xFFFFF7E8),
+                iconColor: const Color(0xFFE58A00),
+                textColor: const Color(0xFFE58A00),
+              ),
             ],
           ),
 
