@@ -61,3 +61,76 @@ class _ManageResidentsScreenState extends State<ManageResidentsScreen> {
         ],
       ),
     );
+    controller.dispose();
+    if (reason == null || !mounted) return;
+    EcoWiseStore.updateResidentStatus(
+      id: resident.id,
+      status: AccountApprovalStatus.disapproved,
+      note: reason,
+    );
+  }
+
+  Future<void> _confirmRemove(ResidentAccountRecord resident) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text(
+          'Remove Resident',
+          style: TextStyle(
+            color: EcoWiseSubscreenScaffold.primaryGreen,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        content: Text('Remove "${resident.fullName}" from ECO WISE?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Remove'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      EcoWiseStore.removeResident(resident.id);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const primaryGreen = EcoWiseSubscreenScaffold.primaryGreen;
+    const primaryYellow = EcoWiseSubscreenScaffold.primaryYellow;
+    const borderTint = EcoWiseSubscreenScaffold.borderTint;
+
+    return EcoWiseSubscreenScaffold(
+      title: 'Manage Residents',
+      subtitle: 'Review resident registrations and manage verified members.',
+      icon: Icons.groups_outlined,
+      showNotificationDot: false,
+      onNotificationsTap: () => Navigator.push(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => const AdminNotificationsScreen(),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              _tabPill(0, 'Requests'),
+              const SizedBox(width: 8),
+              _tabPill(1, 'Approved'),
+              const SizedBox(width: 8),
+              _tabPill(2, 'Disapproved'),
+            ],
+          ),
