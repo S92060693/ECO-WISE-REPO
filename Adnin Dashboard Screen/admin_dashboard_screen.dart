@@ -244,6 +244,19 @@ Future<void> _openWasteCategoryDropUp() async {
                   );
                 },
               ),
+
+              _dashboardActionButton(
+                icon: Icons.badge_outlined,
+                title: 'Manage Drivers',
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (context) => const ManageDriversScreen(),
+                    ),
+                  );
+                },
+              ),
               
             ],
           ),
