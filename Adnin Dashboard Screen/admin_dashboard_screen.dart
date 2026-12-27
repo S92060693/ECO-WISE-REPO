@@ -151,6 +151,15 @@ Future<void> _openWasteCategoryDropUp() async {
                 iconColor: const Color(0xFF7042A5),
                 textColor: const Color(0xFF7042A5),
               ),
+
+              _dashboardStatCard(
+                icon: Icons.local_shipping_outlined,
+                value: '05',
+                title: 'Available Trucks',
+                backgroundColor: redColor,
+                iconColor: const Color(0xFFB83232),
+                textColor: const Color(0xFFB83232),
+              ),
             ],
           ),
 
