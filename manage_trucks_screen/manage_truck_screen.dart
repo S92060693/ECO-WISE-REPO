@@ -206,3 +206,45 @@ class _ManageTrucksScreenState extends State<ManageTrucksScreen> {
                                   ? 'Required'
                                   : null,
                             ),
+                            const SizedBox(height: 12),
+                            DropdownButtonFormField<String>(
+                              key: ValueKey('model_$_selectedModel'),
+                              initialValue: _selectedModel,
+                              hint: const Text('Select Model'),
+                              decoration: InputDecoration(
+                                labelText: 'Model *',
+                                filled: true,
+                                fillColor: const Color(0xFFECECEC),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: BorderSide.none,
+                                ),
+                              ),
+                              items: kTruckModels
+                                  .map(
+                                    (model) => DropdownMenuItem<String>(
+                                      value: model,
+                                      child: Text(model),
+                                    ),
+                                  )
+                                  .toList(),
+                              onChanged: (v) =>
+                                  setState(() => _selectedModel = v),
+                              validator: (v) =>
+                                  (v == null || v.isEmpty) ? 'Required' : null,
+                            ),
+                            const SizedBox(height: 12),
+                            DropdownButtonFormField<String>(
+                              key: ValueKey('drv_$driverDropdownValue'),
+                              initialValue: driverDropdownValue,
+                              hint: const Text('Select Available Driver'),
+                              isExpanded: true,
+                              decoration: InputDecoration(
+                                labelText: 'Assign Driver *',
+                                filled: true,
+                                fillColor: const Color(0xFFECECEC),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: BorderSide.none,
+                                ),
+                              ),
