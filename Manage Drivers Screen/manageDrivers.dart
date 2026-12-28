@@ -133,3 +133,25 @@ class _ManageDriversScreenState extends State<ManageDriversScreen> {
               _tabPill(2, 'Disapproved'),
             ],
           ),
+          const SizedBox(height: 14),
+          ValueListenableBuilder<List<DriverAccountRecord>>(
+            valueListenable: EcoWiseStore.drivers,
+            builder: (context, allDrivers, _) {
+              final targetStatus = _selectedTab == 0
+                  ? AccountApprovalStatus.pending
+                  : (_selectedTab == 1
+                      ? AccountApprovalStatus.approved
+                      : AccountApprovalStatus.disapproved);
+              final items = allDrivers
+                  .where((d) => d.status == targetStatus)
+                  .toList();
+
+              if (items.isEmpty) {
+                final label =
+                    ['pending', 'approved', 'disapproved'][_selectedTab];
+                return EcoWiseEmptyStateCard(
+                  icon: Icons.badge_outlined,
+                  title: 'No $label drivers',
+                  message: 'Driver accounts in this section will appear here.',
+                );
+              }
