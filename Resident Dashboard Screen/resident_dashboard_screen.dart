@@ -1,6 +1,31 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+import 'dart:ui' as ui;
 
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+
+import '../services/eco_wise_gps_settings.dart';
+import '../services/eco_wise_navigation.dart';
+import '../services/eco_wise_session_service.dart';
+import '../services/eco_wise_store.dart';
+import '../services/firebase_inquiry_service.dart';
+import '../widgets/eco_wise_chat_button.dart';
+import '../widgets/eco_wise_dialog.dart';
+import '../widgets/eco_wise_notification_button.dart';
+import 'check_waste_screen.dart';
+import 'complain_screen.dart';
+import 'complaint_history_screen.dart';
+import 'eco_wise_chat_store.dart';
+import 'help_support_screen.dart';
 import 'login_screen.dart';
+import 'more_button_screen.dart';
+import 'my_profile_screen.dart';
+import 'new_inquiry_screen.dart';
+import 'notification_screen.dart';
+import 'resident_activities_screen.dart';
+import 'setting_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -73,6 +98,92 @@ class _DashboardScreenState extends State<DashboardScreen> {
     setState(() {
       selectedBottomNavIndex = index;
     });
+  }
+
+  Future<void> _loadKundasaleMarkerIcon() async {
+    const String label = 'Kundasale Pradeshiya Sabha';
+    const double pixelRatio = 3.0;
+    const double iconSize = 56.0;
+    const double gap = 2.0;
+    const double margin = 4.0;
+
+    try {
+      final rawData = await rootBundle.load('assets/images/admin_icon.png');
+      final codec = await ui.instantiateImageCodec(
+        rawData.buffer.asUint8List(),
+        targetWidth: (iconSize * pixelRatio).round(),
+        targetHeight: (iconSize * pixelRatio).round(),
+      );
+      final frame = await codec.getNextFrame();
+      final ui.Image iconImage = frame.image;
+
+      final textPainter = TextPainter(
+        text: TextSpan(
+          text: label,
+          style: TextStyle(
+            color: primaryGreen,
+            fontSize: 12.0,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.2,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+
+      final double textWidth = textPainter.width;
+      final double textHeight = textPainter.height;
+      final double totalWidth =
+          (iconSize > textWidth ? iconSize : textWidth) + margin * 2;
+      final double totalHeight = iconSize + gap + textHeight + margin * 2;
+      final double anchorY = (margin + iconSize / 2) / totalHeight;
+
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder);
+      canvas.scale(pixelRatio, pixelRatio);
+
+      final double iconLeft = (totalWidth - iconSize) / 2;
+      const double iconTop = margin;
+      final srcRect = Rect.fromLTWH(
+        0,
+        0,
+        iconImage.width.toDouble(),
+        iconImage.height.toDouble(),
+      );
+      final dstRect = Rect.fromLTWH(iconLeft, iconTop, iconSize, iconSize);
+      canvas.drawImageRect(
+        iconImage,
+        srcRect,
+        dstRect,
+        Paint()..filterQuality = FilterQuality.high,
+      );
+
+      final double textLeft = (totalWidth - textWidth) / 2;
+      final double textTop = margin + iconSize + gap;
+      textPainter.paint(canvas, Offset(textLeft, textTop));
+
+      final picture = recorder.endRecording();
+      final finalImage = await picture.toImage(
+        (totalWidth * pixelRatio).ceil(),
+        (totalHeight * pixelRatio).ceil(),
+      );
+      final byteData =
+          await finalImage.toByteData(format: ui.ImageByteFormat.png);
+
+      iconImage.dispose();
+      finalImage.dispose();
+
+      if (byteData == null || !mounted) return;
+      final icon = BitmapDescriptor.bytes(
+        byteData.buffer.asUint8List(),
+        imagePixelRatio: pixelRatio,
+      );
+      setState(() {
+        _kundasaleMarkerIcon = icon;
+        _kundasaleMarkerAnchorY = anchorY;
+      });
+    } catch (_) {
+      // Keeps BitmapDescriptor.defaultMarker if admin_icon.png fails to load.
+    }
   }
 
 
@@ -759,38 +870,152 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
   }
 
-   // ============================================================
-  // LIVE MAP SCREEN
+  // ============================================================
+  // LIVE MAP SCREEN (PNG MARKER INSTEAD OF BLUE DOT)
   // ============================================================
 
   Widget _buildLiveMapScreen() {
-    return Center(
+    final autoDetect = EcoWiseGpsSettings.autoDetectGps.value;
+    final deviceGps = EcoWiseGpsSettings.deviceGpsEnabled.value;
+
+    if (!autoDetect || !deviceGps || !_hasLocationPermission) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(12, 14, 12, 16),
+        child: EcoWiseGpsRequiredCard(
+          primaryGreen: primaryGreen,
+          primaryYellow: primaryYellow,
+          autoDetectEnabled: autoDetect,
+          deviceGpsEnabled: deviceGps,
+          permissionGranted: _hasLocationPermission,
+          onEnableAutoDetect: () {
+            EcoWiseGpsSettings.autoDetectGps.value = true;
+            _syncPermissionState(requestIfMissing: true).then((granted) {
+              if (!granted || !mounted) return;
+              setState(() => _isSharingLocation = true);
+              _startLiveLocationStream();
+              _fetchInitialLivePosition().catchError((_) {});
+            });
+          },
+          onOpenLocationSettings: () {
+            Geolocator.openLocationSettings();
+          },
+          onRequestPermission: () async {
+            final status = await EcoWiseGpsSettings.refreshStatus(
+              requestPermission: true,
+            );
+            if (!mounted) return;
+            setState(
+              () => _hasLocationPermission = status.permissionGranted,
+            );
+            if (status.deniedForever) {
+              Geolocator.openAppSettings();
+            } else if (status.permissionGranted) {
+              setState(() => _isSharingLocation = true);
+              _startLiveLocationStream();
+              _fetchInitialLivePosition().catchError((_) {});
+            }
+          },
+          onRefresh: () async {
+            final status = await EcoWiseGpsSettings.refreshStatus(
+              requestPermission: false,
+            );
+            if (!mounted) return;
+            setState(
+              () => _hasLocationPermission = status.permissionGranted,
+            );
+            if (status.serviceEnabled &&
+                status.permissionGranted &&
+                EcoWiseGpsSettings.autoDetectGps.value) {
+              setState(() => _isSharingLocation = true);
+              _startLiveLocationStream();
+              _fetchInitialLivePosition().catchError((_) {});
+            }
+          },
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 14, 12, 16),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-
         children: [
-          Icon(Icons.map_outlined, size: 80, color: primaryGreen),
-
-          const SizedBox(height: 16),
-
-          const Text(
-            'Live Map',
-
-            style: TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.bold,
-              color: Colors.black,
+          Expanded(
+            child: Container(
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: const Color(0xFFF3F6F8),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: Colors.grey.shade400,
+                  width: 1,
+                ),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(13),
+                child: Stack(
+                  children: [
+                    GoogleMap(
+                      initialCameraPosition: CameraPosition(
+                        target: _currentUserPosition,
+                        zoom: 15.5,
+                      ),
+                      myLocationEnabled: false,
+                      myLocationButtonEnabled: _hasLocationPermission,
+                      zoomControlsEnabled: false,
+                      mapToolbarEnabled: false,
+                      markers: _liveLocationMarkers,
+                      onMapCreated: (controller) {
+                        _mapController = controller;
+                        if (_hasCenteredOnLiveFix) {
+                          _safeAnimateCamera(
+                            CameraUpdate.newLatLngZoom(
+                              _currentUserPosition,
+                              15.5,
+                            ),
+                          );
+                        }
+                        if (_hasLocationPermission) {
+                          _startLiveLocationStream();
+                          _fetchInitialLivePosition().catchError((Object e) {
+                            if (!mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'Could not get GPS fix yet: $e',
+                                ),
+                              ),
+                            );
+                          });
+                        }
+                      },
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
-
-          const SizedBox(height: 8),
-
-          const Text(
-            'Track garbage collection vehicles\nin real time.',
-
-            textAlign: TextAlign.center,
-
-            style: TextStyle(fontSize: 15, color: Colors.grey),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            height: 50,
+            child: ElevatedButton(
+              onPressed: onComplain,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: primaryYellow,
+                foregroundColor: primaryGreen,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              child: const Text(
+                'Add Complain',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
           ),
         ],
       ),
