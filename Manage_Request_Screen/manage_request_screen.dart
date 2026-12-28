@@ -428,7 +428,13 @@ class _ManageRequestsScreenState extends State<ManageRequestsScreen> {
           );
         },
       ),
-      
+      Widget _tabPill(int index, String label) {
+        const primaryGreen = EcoWiseSubscreenScaffold.primaryGreen;
+        const primaryYellow = EcoWiseSubscreenScaffold.primaryYellow;
+        final selected = _selectedTab == index;
+
+        
+      }
     );
   }
 }
