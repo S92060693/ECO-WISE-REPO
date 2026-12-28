@@ -202,3 +202,58 @@ class _NewInquiryScreenState extends State<NewInquiryScreen> {
       },
     );
   }
+  @override
+  void dispose() {
+    loadingTimer?.cancel();
+    _mapLinkDebounceTimer?.cancel();
+    _locationController.removeListener(_clearLocationGroupError);
+    _mapLinkController.removeListener(_onMapLinkChanged);
+    _locationController.dispose();
+    _mapLinkController.dispose();
+    _descriptionController.dispose();
+    _locationFocusNode.dispose();
+    _mapLinkFocusNode.dispose();
+    _descriptionFocusNode.dispose();
+    super.dispose();
+  }
+
+  void goBack() {
+    if (_isSubmitting) return;
+    _unfocusInputs();
+    Navigator.pop(context);
+  }
+
+  void _clearForm() {
+    if (_isSubmitting) return;
+    _unfocusInputs();
+
+    _locationController.clear();
+    _mapLinkController.clear();
+    _descriptionController.clear();
+    _formKey.currentState?.reset();
+
+    setState(() {
+      _selectedWasteTypes = [null];
+      _locationGroupError = null;
+      _pickedLat = null;
+      _pickedLng = null;
+    });
+  }
+
+  void _addWasteCategoryRow() {
+    final used = _selectedWasteTypes.whereType<String>().toSet();
+    if (used.length >= _wasteTypes.length) return;
+    _unfocusInputs();
+
+    setState(() {
+      _selectedWasteTypes.add(null);
+    });
+  }
+
+  void _removeWasteCategoryRow(int index) {
+    if (_selectedWasteTypes.length <= 1) return;
+    _unfocusInputs();
+    setState(() {
+      _selectedWasteTypes.removeAt(index);
+    });
+  }
