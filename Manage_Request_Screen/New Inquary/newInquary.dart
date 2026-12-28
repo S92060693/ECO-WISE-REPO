@@ -54,3 +54,28 @@ class _NewInquiryScreenState extends State<NewInquiryScreen> {
     'Plastic',
     'Textile',
   ];
+  // Nullable entries so rows first display "Select Waste Category".
+  late List<String?> _selectedWasteTypes;
+  bool _isFetchingLocation = false;
+  bool _isSubmitting = false;
+  String? _locationGroupError;
+  double? _pickedLat;
+  double? _pickedLng;
+  bool _isResolvingMapLink = false;
+  bool _suppressLinkAutoResolve = false;
+  int _linkResolveSeq = 0;
+  Timer? _mapLinkDebounceTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedWasteTypes = _parseInitialWasteTypes(widget.initialWasteType);
+    _locationController.addListener(_clearLocationGroupError);
+    _mapLinkController.addListener(_onMapLinkChanged);
+    startLoading();
+  }
+
+  void _unfocusInputs() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    SystemChannels.textInput.invokeMethod<void>('TextInput.hide');
+  }
