@@ -140,6 +140,92 @@ class _ManageRequestsScreenState extends State<ManageRequestsScreen> {
         ),
       ),
       
+      child: ValueListenableBuilder<List<InquiryRecord>>(
+        valueListenable: EcoWiseStore.inquiries,
+        builder: (context, allItems, _) {
+          final pendingCount = allItems
+              .where((item) => item.status == InquiryStatus.pending)
+              .length;
+          final approvedCount = allItems
+              .where(
+                (item) =>
+                    item.status == InquiryStatus.approved ||
+                    item.status == InquiryStatus.assigned ||
+                    item.status == InquiryStatus.scheduled ||
+                    item.status == InquiryStatus.onTheWay ||
+                    item.status == InquiryStatus.collected ||
+                    item.status == InquiryStatus.completed,
+              )
+              .length;
+          final declinedCount = allItems
+              .where((item) => item.status == InquiryStatus.declined)
+              .length;
+
+          final filtered = allItems.where((item) {
+            if (_selectedTab == 0) {
+              return item.status == InquiryStatus.pending;
+            }
+            if (_selectedTab == 1) {
+              return item.status == InquiryStatus.approved ||
+                  item.status == InquiryStatus.assigned ||
+                  item.status == InquiryStatus.scheduled ||
+                  item.status == InquiryStatus.onTheWay ||
+                  item.status == InquiryStatus.collected ||
+                  item.status == InquiryStatus.completed;
+            }
+            return item.status == InquiryStatus.declined;
+          }).toList();
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  _tabPill(0, 'Pending ($pendingCount)'),
+                  const SizedBox(width: 8),
+                  _tabPill(1, 'Approved ($approvedCount)'),
+                  const SizedBox(width: 8),
+                  _tabPill(2, 'Declined ($declinedCount)'),
+                ],
+              ),
+              const SizedBox(height: 14),
+              if (filtered.isEmpty)
+                EcoWiseEmptyStateCard(
+                  icon: Icons.assignment_outlined,
+                  title:
+                      'No ${['pending', 'approved', 'declined'][_selectedTab]} inquiries',
+                  message: 'Resident pickup inquiries will appear here.',
+                )
+              else
+                Column(
+                  children: List.generate(filtered.length, (index) {
+                    final item = filtered[index];
+                    final loc =
+                        item.location.isNotEmpty ? item.location : item.mapLink;
+
+                    return Padding(
+                      padding: EdgeInsets.only(
+                        bottom: index == filtered.length - 1 ? 0 : 12,
+                      ),
+                      child: Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: borderTint),
+                        ),
+                        child: Column(
+                        
+                      ),
+                    ),
+                  );
+                }),
+              ),
+            ],
+          );
+        },
+      ),
+      
     );
   }
 }
