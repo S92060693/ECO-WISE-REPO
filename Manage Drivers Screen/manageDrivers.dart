@@ -28,3 +28,16 @@ class _ManageDriversScreenState extends State<ManageDriversScreen> {
             fontWeight: FontWeight.bold,
           ),
         ),
+        content: TextField(
+          controller: controller,
+          maxLines: 3,
+          decoration: InputDecoration(
+            hintText: 'Enter reason for disapproval...',
+            filled: true,
+            fillColor: const Color(0xFFECECEC),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: BorderSide.none,
+            ),
+          ),
+        ),
