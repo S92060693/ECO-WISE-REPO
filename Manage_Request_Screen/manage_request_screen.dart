@@ -32,6 +32,47 @@ class _ManageRequestsScreenState extends State<ManageRequestsScreen> {
     super.dispose();
   }
 
+  Future<void> _approve(InquiryRecord record) async {
+    final note = _controllerFor(record.id).text.trim();
+    try {
+      await FirebaseInquiryService.approveInquiry(record.id, note: note)
+          .timeout(const Duration(seconds: 10));
+      if (!mounted) return;
+      _controllerFor(record.id).clear();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${record.code} approved')),
+      );
+    } on TimeoutException {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Connection timed out. Please try again.'),
+          backgroundColor: Colors.red.shade700,
+        ),
+      );
+    } on FirebaseException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            e.code == 'permission-denied'
+                ? 'Firebase permission denied. Please check Firestore security rules.'
+                : 'Failed to approve inquiry: ${e.message ?? e.code}',
+          ),
+          backgroundColor: Colors.red.shade700,
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Unable to approve inquiry in Firebase.'),
+          backgroundColor: Colors.red.shade700,
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     const primaryGreen = EcoWiseSubscreenScaffold.primaryGreen;
