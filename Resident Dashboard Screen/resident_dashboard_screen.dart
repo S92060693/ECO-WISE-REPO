@@ -62,42 +62,79 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
 
     // ============================================================
-    // DISPOSE
-    // ============================================================
-
-    @override
-    void dispose() {
-        searchController.dispose();
-        super.dispose();
-    }
-
-    // ============================================================
-    // ACTION HANDLERS
-    // ============================================================
-
-  void onNewInquiry() {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('New Inquiry selected')));
-  }
-
-  void onComplain() {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Complain selected')));
-  }
-
-    void onMoreDetails() {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('More details selected')));
-  }
-
-    // ============================================================
-  // BOTTOM NAVIGATION
+  // LIFECYCLE
   // ============================================================
 
-  void onBottomNavigationTap(int index) {
-    setState(() {
-      selectedBottomNavIndex = index;
+  @override
+  void initState() {
+    super.initState();
+    selectedBottomNavIndex = widget.initialBottomNavIndex;
+    EcoWiseNavigation.currentRole = ChatSenderRole.resident;
+    FirebaseInquiryService.ensureSync();
+    EcoWiseGpsSettings.autoDetectGps.addListener(_onGpsSettingChanged);
+    _loadLogoMarkerIcon();
+    _loadKundasaleMarkerIcon();
+    _syncPermissionState(requestIfMissing: true).then((granted) {
+      if (granted && mounted && EcoWiseGpsSettings.autoDetectGps.value) {
+        setState(() => _isSharingLocation = true);
+        _startLiveLocationStream();
+        _fetchInitialLivePosition().catchError((_) {});
+      }
     });
+  }
+
+  void _onGpsSettingChanged() {
+    if (!mounted) return;
+    if (!EcoWiseGpsSettings.autoDetectGps.value) {
+      _stopLiveLocationStream();
+      setState(() => _isSharingLocation = false);
+    } else {
+      _syncPermissionState(requestIfMissing: true).then((granted) {
+        if (granted && mounted) {
+          setState(() => _isSharingLocation = true);
+          _startLiveLocationStream();
+          _fetchInitialLivePosition().catchError((_) {});
+        }
+      });
+    }
+    setState(() {});
+  }
+
+  @override
+  void dispose() {
+    EcoWiseGpsSettings.autoDetectGps.removeListener(_onGpsSettingChanged);
+    _positionSubscription?.cancel();
+    try {
+      _mapController?.dispose();
+    } catch (_) {}
+    _mapController = null;
+    super.dispose();
+  }
+
+  Future<void> _loadLogoMarkerIcon() async {
+    const double markerSize = 44.0;
+    const double pixelRatio = 3.0;
+    try {
+      final rawData = await rootBundle.load('assets/images/resident_icon.png');
+      final codec = await ui.instantiateImageCodec(
+        rawData.buffer.asUint8List(),
+        targetWidth: (markerSize * pixelRatio).round(),
+        targetHeight: (markerSize * pixelRatio).round(),
+      );
+      final frame = await codec.getNextFrame();
+      final ui.Image iconImage = frame.image;
+      final byteData =
+          await iconImage.toByteData(format: ui.ImageByteFormat.png);
+      iconImage.dispose();
+      if (byteData == null || !mounted) return;
+      final icon = BitmapDescriptor.bytes(
+        byteData.buffer.asUint8List(),
+        imagePixelRatio: pixelRatio,
+      );
+      setState(() => _logoMarkerIcon = icon);
+    } catch (_) {
+      // Keeps BitmapDescriptor.defaultMarker if resident_icon.png fails to load.
+    }
   }
 
   Future<void> _loadKundasaleMarkerIcon() async {
