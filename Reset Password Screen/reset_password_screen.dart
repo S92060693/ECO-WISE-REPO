@@ -179,6 +179,42 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
             const SizedBox(height: 17),
 
+            // NEW PASSWORD
+            _buildTextField(
+              controller: passwordController,
+              hint: 'New Password',
+              icon: Icons.lock_outline,
+              enabled: !isResetting,
+              obscureText: obscurePassword,
+              textInputAction: TextInputAction.next,
+              suffixIcon: IconButton(
+                onPressed: isResetting
+                    ? null
+                    : () {
+                        setState(() {
+                          obscurePassword = !obscurePassword;
+                        });
+                      },
+                icon: Icon(
+                  obscurePassword
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
+                  color: Colors.grey,
+                ),
+              ),
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return 'Please enter a new password';
+                }
+                if (value.length < 6) {
+                  return 'Password must contain at least 6 characters';
+                }
+                return null;
+              },
+            ),
+
+            const SizedBox(height: 17),
+
 
           ]
         ),
