@@ -11,6 +11,27 @@ class ManageRequestsScreen extends StatefulWidget {
 
 class _ManageRequestsScreenState extends State<ManageRequestsScreen> {
 
+  int _selectedTab = 0; // 0: Pending, 1: Approved, 2: Declined
+  final Map<String, TextEditingController> _noteControllers = {};
+
+  TextEditingController _controllerFor(String id) {
+    return _noteControllers.putIfAbsent(id, TextEditingController.new);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    FirebaseInquiryService.ensureSync();
+  }
+
+  @override
+  void dispose() {
+    for (final c in _noteControllers.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     const primaryGreen = EcoWiseSubscreenScaffold.primaryGreen;
