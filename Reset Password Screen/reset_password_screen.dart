@@ -137,6 +137,24 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             ),
 
             const SizedBox(height: 36),
+            
+            // USERNAME
+            _buildTextField(
+              controller: usernameController,
+              hint: 'Username',
+              icon: Icons.person_outline,
+              enabled: !isResetting,
+              textInputAction: TextInputAction.next,
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return 'Please enter your username';
+                }
+                return null;
+              },
+            ),
+
+            const SizedBox(height: 17),
+
 
           ]
         ),
