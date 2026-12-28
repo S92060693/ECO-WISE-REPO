@@ -388,5 +388,90 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       ),
     );
   }
-  
+}
+
+// ================================================================
+// 4 DOT ROTATING LOADING ANIMATION
+// ================================================================
+
+class LoadingDots extends StatefulWidget {
+  final Color color;
+  const LoadingDots({super.key, this.color = const Color(0xFFFFB333)});
+
+  @override
+  State<LoadingDots> createState() => _LoadingDotsState();
+}
+
+class _LoadingDotsState extends State<LoadingDots>
+    with SingleTickerProviderStateMixin {
+  late AnimationController controller;
+
+  @override
+  void initState() {
+    super.initState();
+    controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 28,
+      height: 28,
+      child: AnimatedBuilder(
+        animation: controller,
+        builder: (context, child) {
+          return CustomPaint(
+            painter: LoadingDotsPainter(
+              controller.value,
+              color: widget.color,
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+// ================================================================
+// LOADING DOTS PAINTER
+// ================================================================
+
+class LoadingDotsPainter extends CustomPainter {
+  final double progress;
+  final Color color;
+
+  LoadingDotsPainter(this.progress, {this.color = const Color(0xFFFFB333)});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Paint paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+    final double centerX = size.width / 2;
+    final double centerY = size.height / 2;
+
+    const double radius = 8;
+    const int dotCount = 4;
+
+    for (int i = 0; i < dotCount; i++) {
+      final double angle = (2 * pi / dotCount) * i + (progress * 2 * pi);
+      final double x = centerX + cos(angle) * radius;
+      final double y = centerY + sin(angle) * radius;
+      canvas.drawCircle(Offset(x, y), 2.3, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant LoadingDotsPainter oldDelegate) {
+    return oldDelegate.progress != progress || oldDelegate.color != color;
+  }
 }
