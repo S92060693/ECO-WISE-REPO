@@ -45,3 +45,51 @@ class _AdminUserChatsScreenState extends State<AdminUserChatsScreen> {
     final minute = timestamp.minute.toString().padLeft(2, '0');
     return '$hour:$minute';
   }
+@override
+  Widget build(BuildContext context) {
+    const primaryGreen = EcoWiseSubscreenScaffold.primaryGreen;
+    const primaryYellow = EcoWiseSubscreenScaffold.primaryYellow;
+    const borderTint = EcoWiseSubscreenScaffold.borderTint;
+
+    final threads = _store.threadsForRole(_selectedRoleTab);
+    final isResidentTab = _selectedRoleTab == ChatSenderRole.resident;
+
+    return EcoWiseSubscreenScaffold(
+      title: 'User Chats',
+      subtitle: 'View and reply to Resident and Driver conversations.',
+      icon: Icons.chat_outlined,
+      showNotificationDot: false,
+      onChatTap: () {},
+      onNotificationsTap: () => EcoWiseNavigation.openNotifications(
+        context,
+        role: ChatSenderRole.admin,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: InkWell(
+                  onTap: () =>
+                      setState(() => _selectedRoleTab = ChatSenderRole.resident),
+                  borderRadius: BorderRadius.circular(10),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 11),
+                    decoration: BoxDecoration(
+                      color: isResidentTab
+                          ? primaryGreen
+                          : const Color(0xFFECECEC),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      'Residents',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: isResidentTab ? primaryYellow : primaryGreen,
+                      ),
+                    ),
+                  ),
+                ),
