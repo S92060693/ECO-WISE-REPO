@@ -330,6 +330,106 @@ class _DashboardScreenState extends State<DashboardScreen> {
   // HOME SCREEN
   // ============================================================
 
+
+  // ============================================================
+  // LIVE GPS HELPERS
+  // ============================================================
+
+  Future<bool> _syncPermissionState({required bool requestIfMissing}) async {
+    if (_isRequestingPermission) return _hasLocationPermission;
+    _isRequestingPermission = true;
+
+    try {
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      EcoWiseGpsSettings.deviceGpsEnabled.value = serviceEnabled;
+      if (!serviceEnabled) {
+        EcoWiseGpsSettings.hasPermission.value = false;
+        if (mounted) {
+          setState(() => _hasLocationPermission = false);
+        }
+        return false;
+      }
+
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied && requestIfMissing) {
+        permission = await Geolocator.requestPermission();
+      }
+
+      final granted = permission == LocationPermission.always ||
+          permission == LocationPermission.whileInUse;
+      EcoWiseGpsSettings.hasPermission.value = granted;
+
+      if (mounted) {
+        setState(() => _hasLocationPermission = granted);
+      }
+
+      if (!granted && requestIfMissing && mounted) {
+        final message = permission == LocationPermission.deniedForever
+            ? 'Location permission is permanently denied. Enable it in Settings.'
+            : 'Location permission is required for live tracking.';
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(message)));
+      }
+
+      return granted;
+    } finally {
+      _isRequestingPermission = false;
+    }
+  }
+
+  Future<void> _fetchInitialLivePosition() async {
+    try {
+      final lastKnown = await Geolocator.getLastKnownPosition();
+      if (lastKnown != null && mounted) {
+        final lastLatLng = LatLng(lastKnown.latitude, lastKnown.longitude);
+        setState(() => _currentUserPosition = lastLatLng);
+        _hasCenteredOnLiveFix = true;
+        _safeAnimateCamera(CameraUpdate.newLatLngZoom(lastLatLng, 15.5));
+      }
+    } catch (_) {
+      // Ignore if last known position is unavailable on this platform.
+    }
+
+    final position = await Geolocator.getCurrentPosition(
+      locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.high,
+      ),
+    );
+    final latLng = LatLng(position.latitude, position.longitude);
+    if (!mounted) return;
+    setState(() => _currentUserPosition = latLng);
+    _hasCenteredOnLiveFix = true;
+    _safeAnimateCamera(CameraUpdate.newLatLngZoom(latLng, 15.5));
+  }
+
+  void _startLiveLocationStream() {
+    _positionSubscription?.cancel();
+    _positionSubscription = Geolocator.getPositionStream(
+      locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.high,
+        distanceFilter: 10,
+      ),
+    ).listen((Position position) {
+      final latLng = LatLng(position.latitude, position.longitude);
+      if (!mounted) return;
+      final shouldCenter = !_hasCenteredOnLiveFix;
+      setState(() {
+        _isSharingLocation = true;
+        _currentUserPosition = latLng;
+      });
+      if (shouldCenter) {
+        _hasCenteredOnLiveFix = true;
+        _safeAnimateCamera(CameraUpdate.newLatLngZoom(latLng, 15.5));
+      }
+    });
+  }
+
+  void _stopLiveLocationStream() {
+    _positionSubscription?.cancel();
+    _positionSubscription = null;
+  }
+  
+
   Widget _buildHomeScreen() {
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
