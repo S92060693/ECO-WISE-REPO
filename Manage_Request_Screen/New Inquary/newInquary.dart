@@ -597,3 +597,183 @@ class _NewInquiryScreenState extends State<NewInquiryScreen> {
                   horizontal: 16,
                   vertical: 10,
                 ),
+                 final categories = _selectedWasteTypes.whereType<String>().toSet().toList();
+
+    final confirmed = await EcoWiseDialog.showConfirm(
+      context,
+      title: 'Confirm Inquiry',
+      message: 'Categories: ${categories.join(', ')}\n\n'
+          'Do you want to submit this inquiry?',
+      confirmLabel: 'Confirm',
+    );
+
+    if (!confirmed || !mounted) return;
+
+    setState(() => _isSubmitting = true);
+    final Stopwatch submitTimer = Stopwatch()..start();
+    try {
+      final trimmedLocation = _locationController.text.trim();
+      final rawLink = _mapLinkController.text.trim();
+      final trimmedLink =
+          FirebaseLiveTrackingService.extractUrlFromText(rawLink) ?? rawLink;
+      final linkCoords =
+          FirebaseLiveTrackingService.parseLatLngFromText(rawLink);
+      final locationCoords =
+          FirebaseLiveTrackingService.parseLatLngFromText(trimmedLocation);
+      // If a map link was supplied, let addInquiry resolve it (including short links)
+      // before falling back to any phone GPS coordinates.
+      final useGpsFallback = trimmedLink.isEmpty;
+      final resolvedLat = linkCoords?.latitude ??
+          (useGpsFallback ? (_pickedLat ?? locationCoords?.latitude) : null);
+      final resolvedLng = linkCoords?.longitude ??
+          (useGpsFallback ? (_pickedLng ?? locationCoords?.longitude) : null);
+
+      final created = await FirebaseInquiryService.addInquiry(
+        categories: categories,
+        location: trimmedLocation,
+        mapLink: trimmedLink,
+        description: _descriptionController.text.trim(),
+        pickupLat: resolvedLat,
+        pickupLng: resolvedLng,
+      ).timeout(const Duration(seconds: 15));
+
+      final Duration remaining =
+          const Duration(seconds: 2) - submitTimer.elapsed;
+      if (remaining > Duration.zero) {
+        await Future<void>.delayed(remaining);
+      }
+      if (!mounted) return;
+
+      setState(() => _isSubmitting = false);
+      final snackText = created.length > 1
+          ? '${created.length} inquiries submitted (${categories.join(', ')})'
+          : 'Inquiry submitted (${categories.join(', ')})';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(snackText)),
+      );
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute<void>(
+          builder: (context) => const ResidentActivitiesScreen(
+            initialTab: ResidentActivityTab.inProgress,
+          ),
+        ),
+      );
+    } on TimeoutException {
+      if (!mounted) return;
+      setState(() => _isSubmitting = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Connection timed out. Please try again.'),
+          backgroundColor: Colors.red.shade700,
+        ),
+      );
+    } on FirebaseException catch (e) {
+      if (!mounted) return;
+      setState(() => _isSubmitting = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            e.code == 'permission-denied'
+                ? 'Firebase permission denied. Please check Firestore security rules.'
+                : 'Failed to submit inquiry: ${e.message ?? e.code}',
+          ),
+          backgroundColor: Colors.red.shade700,
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _isSubmitting = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Unable to submit inquiry to Firebase.'),
+          backgroundColor: Colors.red.shade700,
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final usedCount = _selectedWasteTypes.whereType<String>().toSet().length;
+    final canAddMore =
+        _selectedWasteTypes.length < _wasteTypes.length &&
+        !_selectedWasteTypes.any((c) => c == null);
+
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(65),
+        child: AppBar(
+          backgroundColor: primaryGreen,
+          elevation: 0,
+          automaticallyImplyLeading: false,
+          titleSpacing: 16,
+          title: Row(
+            children: [
+              Image.asset(
+                'assets/images/eco_wise_white_logo.png',
+                height: 40,
+                fit: BoxFit.contain,
+                errorBuilder: (context, error, stackTrace) {
+                  return RichText(
+                    text: TextSpan(
+                      children: [
+                        const TextSpan(
+                          text: 'ECO ',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        TextSpan(
+                          text: 'WISE',
+                          style: TextStyle(
+                            color: primaryYellow,
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+          actions: [
+            const EcoWiseChatButton(
+              role: ChatSenderRole.resident,
+            ),
+            const EcoWiseNotificationButton(
+              role: ChatSenderRole.resident,
+            ),
+            const SizedBox(width: 8),
+          ],
+        ),
+      ),
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (isLoading)
+              LinearProgressIndicator(
+                value: loadingProgress,
+                minHeight: 4,
+                backgroundColor: const Color(0xFFE5EAE8),
+                valueColor: AlwaysStoppedAnimation<Color>(primaryYellow),
+              ),
+            if (!isLoading)
+              Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  border: Border(
+                    bottom: BorderSide(color: borderTint),
+                  ),
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
