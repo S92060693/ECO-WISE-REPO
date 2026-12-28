@@ -365,3 +365,55 @@ class _NewInquiryScreenState extends State<NewInquiryScreen> {
           _locationController.clear();
         }
       }
+      locationGroupError = null;
+    });
+    _suppressLinkAutoResolve = false;
+
+    if (_pickedLat == null || _pickedLng == null) {
+      await _resolveAndAutofillMapLink(copiedText);
+    }
+  }
+
+  String? _validateMapLink(String? value) {
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isEmpty) return null;
+
+    final candidate =
+        FirebaseLiveTrackingService.extractUrlFromText(trimmed) ?? trimmed;
+    final uri = Uri.tryParse(candidate);
+    final hasValidScheme = uri != null &&
+        (uri.scheme == 'http' || uri.scheme == 'https') &&
+        uri.host.isNotEmpty;
+    if (!hasValidScheme) {
+      return 'Enter a valid location URL (https://...)';
+    }
+    return null;
+  }
+
+  Future<void> _submitInquiry() async {
+    if (_isSubmitting) return;
+    _unfocusInputs();
+
+    final hasLocation = _locationController.text.trim().isNotEmpty;
+    final hasMapLink = _mapLinkController.text.trim().isNotEmpty;
+
+    setState(() {
+      _locationGroupError = (!hasLocation && !hasMapLink)
+          ? 'Enter Pickup Location or Location Link'
+          : null;
+    });
+
+    final hasUnselectedCategory =
+        _selectedWasteTypes.any((c) => c == null || c.trim().isEmpty);
+    final isFormValid = _formKey.currentState!.validate();
+
+    if (hasUnselectedCategory || !isFormValid || _locationGroupError != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Please select waste category, provide location or link, and fill required fields',
+          ),
+        ),
+      );
+      return;
+    }
