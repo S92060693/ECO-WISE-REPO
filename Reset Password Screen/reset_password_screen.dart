@@ -33,6 +33,240 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
 
   // ============================================================
+  // CONTROLLERS
+  // ============================================================
+
+  final _formKey = GlobalKey<FormState>();
+
+  final TextEditingController usernameController = TextEditingController();
+  final TextEditingController nicController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
+  final TextEditingController confirmPasswordController = TextEditingController();
+
+  // ============================================================
+  // VARIABLES
+  // ============================================================
+
+  bool obscurePassword = true;
+  bool obscureConfirmPassword = true;
+  bool isResetting = false;
+
+  // ============================================================
+  // INIT STATE
+  // ============================================================
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialUsername != null && widget.initialUsername!.isNotEmpty) {
+      usernameController.text = widget.initialUsername!;
+    }
+    if (widget.initialNic != null && widget.initialNic!.isNotEmpty) {
+      nicController.text = widget.initialNic!;
+    }
+  }
+
+  // ============================================================
+  // DISPOSE
+  // ============================================================
+
+  @override
+  void dispose() {
+    usernameController.dispose();
+    nicController.dispose();
+    passwordController.dispose();
+    confirmPasswordController.dispose();
+    super.dispose();
+  }
+
+  // ============================================================
+  // RESET PASSWORD
+  // ============================================================
+
+  Future<void> resetPassword() async {
+    if (isResetting) {
+      return;
+    }
+
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    final String username = usernameController.text.trim();
+    final String nic = nicController.text.trim().toUpperCase();
+    final String password = passwordController.text;
+
+    FocusScope.of(context).unfocus();
+
+    setState(() {
+      isResetting = true;
+    });
+    final Stopwatch resetTimer = Stopwatch()..start();
+
+    final String role;
+    try {
+      role = await FirebaseAccountService.verifyPasswordResetAccount(
+        username: username,
+        nic: nic,
+      ).timeout(const Duration(seconds: 10));
+    } on AccountServiceException catch (e) {
+      if (!mounted) return;
+      setState(() => isResetting = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.message),
+          backgroundColor: Colors.red.shade700,
+        ),
+      );
+      return;
+    } on TimeoutException {
+      if (!mounted) return;
+      setState(() => isResetting = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text(
+            'Connection timed out. Please check your internet and Firebase setup.',
+          ),
+          backgroundColor: Colors.red.shade700,
+        ),
+      );
+      return;
+    } on FirebaseException catch (e) {
+      if (!mounted) return;
+      setState(() => isResetting = false);
+      final message = e.code == 'permission-denied'
+          ? 'Firebase permission denied. Please check Firestore security rules.'
+          : 'Password reset failed: ${e.message ?? e.code}';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor: Colors.red.shade700,
+        ),
+      );
+      return;
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => isResetting = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text(
+            'Unable to connect to Firebase. Please try again.',
+          ),
+          backgroundColor: Colors.red.shade700,
+        ),
+      );
+      return;
+    }
+
+    // Ensure the Reset button loading animation runs for 3 seconds total.
+    final Duration remaining = const Duration(seconds: 3) - resetTimer.elapsed;
+    if (remaining > Duration.zero) {
+      await Future<void>.delayed(remaining);
+    }
+
+    if (!mounted) {
+      return;
+    }
+
+    setState(() {
+      isResetting = false;
+    });
+
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute<void>(
+        builder: (context) => OtpConfirmationScreen(
+          username: username,
+          role: role,
+          pendingAction: WaitingApprovalAction.passwordReset(
+            username: username,
+            nic: nic,
+            newPassword: password,
+          ),
+        ),
+      ),
+      (route) => false,
+    );
+  }
+
+  // ============================================================
+  // SIGN UP
+  // ============================================================
+
+  void signUp() {
+    if (isResetting) {
+      return;
+    }
+
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (context) => const SignupScreen(),
+      ),
+    );
+  }
+
+  void _handleBack() {
+    if (isResetting) return;
+    if (Navigator.canPop(context)) {
+      Navigator.pop(context);
+    } else {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => const LoginScreen(),
+        ),
+      );
+    }
+  }
+
+  Widget _buildBackButton() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: InkWell(
+          onTap: isResetting ? null : _handleBack,
+          borderRadius: BorderRadius.circular(999),
+          child: Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 6,
+            ),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(
+                color: primaryGreen.withValues(alpha: 0.16),
+              ),
+            ),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.chevron_left_rounded,
+                  size: 22,
+                  color: primaryGreen,
+                ),
+                SizedBox(width: 2),
+                Text(
+                  'Back',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: primaryGreen,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+
+  // ============================================================
   // MAIN UI
   // ============================================================
 
@@ -389,6 +623,78 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     );
   }
 }
+
+// ============================================================
+  // PRIMARY BUTTON
+  // ============================================================
+
+  Widget _buildPrimaryButton({
+    required String title,
+    required VoidCallback? onPressed,
+    bool isLoading = false,
+  }) {
+    return SizedBox(
+      width: double.infinity,
+      height: 54,
+      child: ElevatedButton(
+        onPressed: onPressed,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: primaryGreen,
+          disabledBackgroundColor: primaryGreen,
+          foregroundColor: primaryYellow,
+          disabledForegroundColor: primaryYellow,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+        child: isLoading
+            ? LoadingDots(color: primaryYellow)
+            : Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+      ),
+    );
+  }
+
+  // ============================================================
+  // SIGN UP LINK
+  // ============================================================
+
+  Widget _buildSignUpText({required bool busy}) {
+    return Center(
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          const Text(
+            "Didn't have an account? ",
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: Colors.black87,
+            ),
+          ),
+          GestureDetector(
+            onTap: busy ? null : signUp,
+            child: const Text(
+              'Sign Up',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFFD32F2F),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
 
 // ================================================================
 // 4 DOT ROTATING LOADING ANIMATION
