@@ -79,3 +79,78 @@ class _NewInquiryScreenState extends State<NewInquiryScreen> {
     FocusManager.instance.primaryFocus?.unfocus();
     SystemChannels.textInput.invokeMethod<void>('TextInput.hide');
   }
+  void _onMapLinkChanged() {
+    _clearLocationGroupError();
+    if (!_suppressLinkAutoResolve) {
+      final raw = _mapLinkController.text.trim();
+      _mapLinkDebounceTimer?.cancel();
+      if (raw.isEmpty) {
+        _linkResolveSeq++;
+        _isResolvingMapLink = false;
+      } else {
+        final instant = FirebaseLiveTrackingService.parseLatLngFromText(raw);
+        if (instant != null) {
+          _applyResolvedMapLinkCoords(instant.latitude, instant.longitude);
+        } else if (FirebaseLiveTrackingService.extractUrlFromText(raw) !=
+            null) {
+          _mapLinkDebounceTimer = Timer(
+            const Duration(milliseconds: 350),
+            () => _resolveAndAutofillMapLink(raw),
+          );
+        }
+      }
+    }
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  void _applyResolvedMapLinkCoords(double lat, double lng) {
+    final latText = lat.toStringAsFixed(5);
+    final lngText = lng.toStringAsFixed(5);
+    final label = 'Map Link Location ($latText, $lngText)';
+    _pickedLat = lat;
+    _pickedLng = lng;
+    if (_locationController.text != label) {
+      _locationController.text = label;
+    }
+    _locationGroupError = null;
+  }
+
+  Future<void> _resolveAndAutofillMapLink(String rawText) async {
+    final seq = ++_linkResolveSeq;
+    final instant = FirebaseLiveTrackingService.parseLatLngFromText(rawText);
+    if (instant != null) {
+      if (!mounted || seq != _linkResolveSeq) return;
+      setState(() {
+        _isResolvingMapLink = false;
+        _applyResolvedMapLinkCoords(instant.latitude, instant.longitude);
+      });
+      return;
+    }
+
+    if (FirebaseLiveTrackingService.extractUrlFromText(rawText) == null) {
+      return;
+    }
+
+    if (mounted) {
+      setState(() => _isResolvingMapLink = true);
+    }
+    try {
+      final resolved =
+          await FirebaseLiveTrackingService.resolveCoordinatesFromInput(
+        mapLink: rawText,
+        location: '',
+      ).timeout(const Duration(seconds: 8), onTimeout: () => null);
+      if (!mounted || seq != _linkResolveSeq) return;
+      setState(() {
+        _isResolvingMapLink = false;
+        if (resolved != null) {
+          _applyResolvedMapLinkCoords(resolved.latitude, resolved.longitude);
+        }
+      });
+    } catch (_) {
+      if (!mounted || seq != _linkResolveSeq) return;
+      setState(() => _isResolvingMapLink = false);
+    }
+  }
