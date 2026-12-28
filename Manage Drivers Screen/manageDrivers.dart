@@ -83,3 +83,24 @@ class _ManageDriversScreenState extends State<ManageDriversScreen> {
             fontWeight: FontWeight.bold,
           ),
         ),
+        content: Text('Remove "${driver.fullName}" from ECO WISE?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Remove'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      EcoWiseStore.removeDriver(driver.id);
+    }
+  }
