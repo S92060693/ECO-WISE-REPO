@@ -1726,55 +1726,96 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget _buildAccountScreen() {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
-
       child: Column(
         children: [
-          // ======================================================
-          // PROFILE
-          // ======================================================
-
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: primaryGreen,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 72,
+                  height: 72,
+                  padding: const EdgeInsets.all(3),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: primaryYellow, width: 2),
+                    color: Colors.white,
+                  ),
+                  child: ClipOval(
+                    child: Image.asset(
+                      'assets/images/resident_icon.png',
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Icon(
+                          Icons.person,
+                          size: 40,
+                          color: primaryGreen,
+                        );
+                      },
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: ValueListenableBuilder<ResidentAccountRecord?>(
+                    valueListenable: EcoWiseStore.currentResident,
+                    builder: (context, resident, _) {
+                      final displayName =
+                          (resident != null && resident.username.isNotEmpty)
+                              ? resident.username
+                              : 'Resident';
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            displayName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 21,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(height: 5),
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.verified_rounded,
+                                size: 16,
+                                color: primaryYellow,
+                              ),
+                              const SizedBox(width: 5),
+                              Expanded(
+                                child: Text(
+                                  'Verified ECO WISE Member',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: primaryYellow,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
           const SizedBox(height: 20),
-
-          CircleAvatar(
-            radius: 50,
-
-            backgroundColor: cardBackgroundColor,
-
-            child: Icon(Icons.person, size: 60, color: primaryGreen),
-          ),
-
-          const SizedBox(height: 15),
-
-          const Text(
-            'Resident',
-
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-          ),
-
-          const SizedBox(height: 5),
-
-          const Text(
-            'resident',
-
-            style: TextStyle(fontSize: 14, color: Colors.grey),
-          ),
-
-          const SizedBox(height: 30),
-
-          // ======================================================
-          // ACCOUNT OPTIONS
-          // ======================================================
           _accountOption(icon: Icons.person_outline, title: 'My Profile'),
-
-          _accountOption(
-            icon: Icons.notifications_none,
-            title: 'Notifications',
-          ),
-
+          _accountOption(icon: Icons.notifications_none, title: 'Notifications'),
           _accountOption(icon: Icons.settings_outlined, title: 'Settings'),
-
           _accountOption(icon: Icons.help_outline, title: 'Help & Support'),
-
           _accountOption(icon: Icons.logout, title: 'Logout', isLogout: true),
         ],
       ),
