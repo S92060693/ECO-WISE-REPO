@@ -154,3 +154,51 @@ class _NewInquiryScreenState extends State<NewInquiryScreen> {
       setState(() => _isResolvingMapLink = false);
     }
   }
+ void _clearLocationGroupError() {
+    if (_locationGroupError != null &&
+        (_locationController.text.trim().isNotEmpty ||
+            _mapLinkController.text.trim().isNotEmpty)) {
+      setState(() => _locationGroupError = null);
+    }
+  }
+
+  List<String?> _parseInitialWasteTypes(String? raw) {
+    if (raw == null || raw.trim().isEmpty) {
+      return [null];
+    }
+
+    final result = <String?>[];
+    for (final part in raw.split(',')) {
+      final candidate = part.trim();
+      final match = _wasteTypes.firstWhere(
+        (t) => t.toLowerCase() == candidate.toLowerCase(),
+        orElse: () => '',
+      );
+      if (match.isNotEmpty && !result.contains(match)) {
+        result.add(match);
+      }
+    }
+
+    return result.isNotEmpty ? result : [null];
+  }
+
+  void startLoading() {
+    loadingTimer = Timer.periodic(
+      const Duration(milliseconds: 50),
+      (timer) {
+        if (!mounted) {
+          timer.cancel();
+          return;
+        }
+
+        setState(() {
+          loadingProgress += 0.05;
+          if (loadingProgress >= 1.0) {
+            loadingProgress = 1.0;
+            isLoading = false;
+            timer.cancel();
+          }
+        });
+      },
+    );
+  }
