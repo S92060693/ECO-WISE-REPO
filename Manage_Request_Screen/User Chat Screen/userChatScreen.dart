@@ -93,3 +93,32 @@ class _AdminUserChatsScreenState extends State<AdminUserChatsScreen> {
                     ),
                   ),
                 ),
+                ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: InkWell(
+                  onTap: () =>
+                      setState(() => _selectedRoleTab = ChatSenderRole.driver),
+                  borderRadius: BorderRadius.circular(10),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 11),
+                    decoration: BoxDecoration(
+                      color: !isResidentTab
+                          ? primaryGreen
+                          : const Color(0xFFECECEC),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      'Drivers',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: !isResidentTab ? primaryYellow : primaryGreen,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
