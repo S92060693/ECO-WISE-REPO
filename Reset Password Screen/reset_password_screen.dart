@@ -100,5 +100,48 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       },
     );
   }
-  
+
+  // ============================================================
+  // RESET PASSWORD FORM
+  // ============================================================
+
+  Widget _buildResetForm() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(
+        horizontal: 19,
+        vertical: 28,
+      ),
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 8),
+
+            Center(child: _buildLogo()),
+
+            const SizedBox(height: 24),
+
+            const Text(
+              'RESET PASSWORD',
+              style: TextStyle(
+                fontSize: 40,
+                fontWeight: FontWeight.w700,
+                color: Colors.black,
+              ),
+            ),
+
+            const SizedBox(height: 36),
+
+          ]
+        ),
+      ),
+    );
+  }
+
 }
