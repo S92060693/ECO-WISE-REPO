@@ -257,3 +257,49 @@ class _NewInquiryScreenState extends State<NewInquiryScreen> {
       _selectedWasteTypes.removeAt(index);
     });
   }
+  void _updateWasteCategoryRow(int index, String? newValue) {
+    if (newValue == null) return;
+    if (_selectedWasteTypes[index] == newValue) return;
+
+    if (_selectedWasteTypes.contains(newValue)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('$newValue is already added')),
+      );
+      return;
+    }
+
+    setState(() {
+      _selectedWasteTypes[index] = newValue;
+    });
+  }
+
+  Future<void> _fetchCurrentLocation() async {
+    if (_isFetchingLocation || _isSubmitting) return;
+    _unfocusInputs();
+
+    setState(() => _isFetchingLocation = true);
+    try {
+      double lat = 7.2799;
+      double lng = 80.6997;
+
+      try {
+        final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+        if (serviceEnabled) {
+          var permission = await Geolocator.checkPermission();
+          if (permission == LocationPermission.denied) {
+            permission = await Geolocator.requestPermission();
+          }
+          if (permission == LocationPermission.always ||
+              permission == LocationPermission.whileInUse) {
+            final pos = await Geolocator.getCurrentPosition(
+              locationSettings: const LocationSettings(
+                accuracy: LocationAccuracy.high,
+              ),
+            ).timeout(const Duration(seconds: 5));
+            lat = pos.latitude;
+            lng = pos.longitude;
+          }
+        }
+      } catch (_) {
+        // Fall back to default coordinates if GPS is unavailable.
+      }
