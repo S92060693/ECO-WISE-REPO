@@ -61,3 +61,25 @@ class _ManageDriversScreenState extends State<ManageDriversScreen> {
         ],
       ),
     );
+    controller.dispose();
+    if (reason == null || !mounted) return;
+    EcoWiseStore.updateDriverStatus(
+      id: driver.id,
+      status: AccountApprovalStatus.disapproved,
+      note: reason,
+    );
+  }
+
+  Future<void> _confirmRemove(DriverAccountRecord driver) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text(
+          'Remove Driver',
+          style: TextStyle(
+            color: EcoWiseSubscreenScaffold.primaryGreen,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
