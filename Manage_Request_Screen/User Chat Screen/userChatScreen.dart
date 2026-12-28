@@ -131,3 +131,55 @@ class _AdminUserChatsScreenState extends State<AdminUserChatsScreen> {
                   ? 'Resident messages to ECO WISE will appear here.'
                   : 'Truck driver messages to ECO WISE will appear here.',
             )
+            else
+            Column(
+              children: List.generate(threads.length, (index) {
+                final thread = threads[index];
+                final timeText = _formatTime(thread.lastMessage?.timestamp);
+
+                return Padding(
+                  padding: EdgeInsets.only(
+                    bottom: index == threads.length - 1 ? 0 : 12,
+                  ),
+                  child: Material(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute<void>(
+                            builder: (_) => ContactOfficerChatScreen(
+                              threadId: thread.id,
+                              currentRole: thread.role,
+                              userName: thread.userName,
+                              subtitle: thread.subtitle,
+                              isAdminView: true,
+                            ),
+                          ),
+                        );
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: borderTint),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 44,
+                              height: 44,
+                              decoration: BoxDecoration(
+                                color: primaryGreen.withValues(alpha: 0.08),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Icon(
+                                isResidentTab
+                                    ? Icons.person_outline_rounded
+                                    : Icons.local_shipping_outlined,
+                                color: primaryGreen,
+                                size: 22,
+                              ),
+                            ),
