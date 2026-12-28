@@ -433,7 +433,20 @@ class _ManageRequestsScreenState extends State<ManageRequestsScreen> {
         const primaryYellow = EcoWiseSubscreenScaffold.primaryYellow;
         final selected = _selectedTab == index;
 
-        
+        return Expanded(
+          child: InkWell(
+            onTap: () => setState(() => _selectedTab = index),
+            borderRadius: BorderRadius.circular(10),
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              decoration: BoxDecoration(
+                color: selected ? primaryGreen : const Color(0xFFECECEC),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              
+            ),
+          ),
+        );
       }
     );
   }
