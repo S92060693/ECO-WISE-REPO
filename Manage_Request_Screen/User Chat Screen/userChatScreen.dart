@@ -229,3 +229,22 @@ class _AdminUserChatsScreenState extends State<AdminUserChatsScreen> {
                                 ],
                               ),
                             ),
+                            const SizedBox(width: 6),
+                            const Icon(
+                              Icons.chevron_right_rounded,
+                              color: primaryGreen,
+                              size: 22,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }),
+            ),
+        ],
+      ),
+    );
+  }
+}
