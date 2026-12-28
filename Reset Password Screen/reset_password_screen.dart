@@ -359,4 +359,34 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     );
   }
 
+  Widget _buildSignUpText({required bool busy}) {
+    return Center(
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          const Text(
+            "Didn't have an account? ",
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: Colors.black87,
+            ),
+          ),
+          GestureDetector(
+            onTap: busy ? null : signUp,
+            child: const Text(
+              'Sign Up',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFFD32F2F),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+  
 }
