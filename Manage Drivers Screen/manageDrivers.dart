@@ -104,3 +104,32 @@ class _ManageDriversScreenState extends State<ManageDriversScreen> {
       EcoWiseStore.removeDriver(driver.id);
     }
   }
+ @override
+  Widget build(BuildContext context) {
+    const primaryGreen = EcoWiseSubscreenScaffold.primaryGreen;
+    const primaryYellow = EcoWiseSubscreenScaffold.primaryYellow;
+    const borderTint = EcoWiseSubscreenScaffold.borderTint;
+
+    return EcoWiseSubscreenScaffold(
+      title: 'Manage Drivers',
+      subtitle: 'Review driver registrations and manage approved accounts.',
+      icon: Icons.badge_outlined,
+      showNotificationDot: false,
+      onNotificationsTap: () => Navigator.push(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => const AdminNotificationsScreen(),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              _tabPill(0, 'Requests'),
+              const SizedBox(width: 8),
+              _tabPill(1, 'Approved'),
+              const SizedBox(width: 8),
+              _tabPill(2, 'Disapproved'),
+            ],
+          ),
