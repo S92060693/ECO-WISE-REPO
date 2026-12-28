@@ -122,3 +122,12 @@ class _AdminUserChatsScreenState extends State<AdminUserChatsScreen> {
               ),
             ],
           ),
+          const SizedBox(height: 14),
+          if (threads.isEmpty)
+            EcoWiseEmptyStateCard(
+              icon: Icons.chat_bubble_outline_rounded,
+              title: isResidentTab ? 'No resident chats' : 'No driver chats',
+              message: isResidentTab
+                  ? 'Resident messages to ECO WISE will appear here.'
+                  : 'Truck driver messages to ECO WISE will appear here.',
+            )
