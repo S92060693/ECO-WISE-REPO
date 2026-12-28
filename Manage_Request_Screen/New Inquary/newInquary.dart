@@ -303,3 +303,65 @@ class _NewInquiryScreenState extends State<NewInquiryScreen> {
       } catch (_) {
         // Fall back to default coordinates if GPS is unavailable.
       }
+  if (!mounted) return;
+
+      final latText = lat.toStringAsFixed(5);
+      final lngText = lng.toStringAsFixed(5);
+      final currentLabel = 'Current GPS Location ($latText, $lngText)';
+      final currentLink = 'https://maps.google.com/?q=$latText,$lngText';
+
+      _suppressLinkAutoResolve = true;
+      setState(() {
+        _pickedLat = lat;
+        _pickedLng = lng;
+        _locationController.text = currentLabel;
+        if (_mapLinkController.text.trim().isEmpty) {
+          _mapLinkController.text = currentLink;
+        }
+        _locationGroupError = null;
+      });
+      _suppressLinkAutoResolve = false;
+    } finally {
+      if (mounted) {
+        setState(() => _isFetchingLocation = false);
+      }
+    }
+  }
+
+  Future<void> _pasteLocationLink() async {
+    if (_isSubmitting) return;
+    _unfocusInputs();
+
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    final copiedText = data?.text?.trim() ?? '';
+
+    if (!mounted) return;
+
+    if (copiedText.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Clipboard is empty')),
+      );
+      return;
+    }
+
+    final extractedUrl =
+        FirebaseLiveTrackingService.extractUrlFromText(copiedText);
+    final valueToPaste = extractedUrl ?? copiedText;
+
+    _mapLinkDebounceTimer?.cancel();
+    _suppressLinkAutoResolve = true;
+    setState(() {
+      _mapLinkController.text = valueToPaste;
+      final parsed =
+          FirebaseLiveTrackingService.parseLatLngFromText(copiedText);
+      if (parsed != null) {
+        _applyResolvedMapLinkCoords(parsed.latitude, parsed.longitude);
+      } else {
+        // Clear any old phone GPS coordinates so the pasted map link takes priority.
+        _pickedLat = null;
+        _pickedLng = null;
+        if (_locationController.text.startsWith('Current GPS Location') ||
+            _locationController.text.startsWith('Map Link Location')) {
+          _locationController.clear();
+        }
+      }
