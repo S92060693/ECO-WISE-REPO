@@ -252,8 +252,20 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
             const SizedBox(height: 30),
 
+            // RESET BUTTON
+            _buildPrimaryButton(
+              title: 'Reset',
+              isLoading: isResetting,
+              onPressed: isResetting ? null : resetPassword,
+            ),
 
-          ]
+            const SizedBox(height: 22),
+
+            // SIGN UP FOOTER
+            _buildSignUpText(busy: isResetting),
+
+            const SizedBox(height: 12),
+          ],
         ),
       ),
     );
