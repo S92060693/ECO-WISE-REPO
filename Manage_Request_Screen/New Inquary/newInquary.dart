@@ -23,3 +23,34 @@ class NewInquiryScreen extends StatefulWidget {
   @override
   State<NewInquiryScreen> createState() => _NewInquiryScreenState();
 }
+class _NewInquiryScreenState extends State<NewInquiryScreen> {
+  final Color primaryGreen = const Color(0xFF073D36);
+  final Color primaryYellow = const Color(0xFFFFB333);
+  final Color cardBackgroundColor = const Color(0xFFF4F6F5);
+  final Color surfaceTint = const Color(0xFFF4F6F5);
+  final Color borderTint = const Color(0xFFE3E8E6);
+  final Color inputFillColor = const Color(0xFFECECEC);
+
+  double loadingProgress = 0.0;
+  bool isLoading = true;
+  Timer? loadingTimer;
+
+  final _formKey = GlobalKey<FormState>();
+  final TextEditingController _locationController = TextEditingController();
+  final TextEditingController _mapLinkController = TextEditingController();
+  final TextEditingController _descriptionController = TextEditingController();
+
+  final FocusNode _locationFocusNode = FocusNode();
+  final FocusNode _mapLinkFocusNode = FocusNode();
+  final FocusNode _descriptionFocusNode = FocusNode();
+
+  final List<String> _wasteTypes = [
+    'Electronic',
+    'Glass',
+    'Hazardous',
+    'Metal',
+    'Organic',
+    'Paper',
+    'Plastic',
+    'Textile',
+  ];
