@@ -215,6 +215,43 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
             const SizedBox(height: 17),
 
+            // CONFIRM PASSWORD
+            _buildTextField(
+              controller: confirmPasswordController,
+              hint: 'Confirm Password',
+              icon: Icons.lock_reset_outlined,
+              enabled: !isResetting,
+              obscureText: obscureConfirmPassword,
+              textInputAction: TextInputAction.done,
+              onFieldSubmitted: (_) => resetPassword(),
+              suffixIcon: IconButton(
+                onPressed: isResetting
+                    ? null
+                    : () {
+                        setState(() {
+                          obscureConfirmPassword = !obscureConfirmPassword;
+                        });
+                      },
+                icon: Icon(
+                  obscureConfirmPassword
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
+                  color: Colors.grey,
+                ),
+              ),
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return 'Please confirm your password';
+                }
+                if (value != passwordController.text) {
+                  return 'Passwords do not match';
+                }
+                return null;
+              },
+            ),
+
+            const SizedBox(height: 30),
+
 
           ]
         ),
