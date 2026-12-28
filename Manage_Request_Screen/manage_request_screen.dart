@@ -428,26 +428,34 @@ class _ManageRequestsScreenState extends State<ManageRequestsScreen> {
           );
         },
       ),
-      Widget _tabPill(int index, String label) {
-        const primaryGreen = EcoWiseSubscreenScaffold.primaryGreen;
-        const primaryYellow = EcoWiseSubscreenScaffold.primaryYellow;
-        final selected = _selectedTab == index;
+      
+  Widget _tabPill(int index, String label) {
+    const primaryGreen = EcoWiseSubscreenScaffold.primaryGreen;
+    const primaryYellow = EcoWiseSubscreenScaffold.primaryYellow;
+    final selected = _selectedTab == index;
 
-        return Expanded(
-          child: InkWell(
-            onTap: () => setState(() => _selectedTab = index),
+    return Expanded(
+      child: InkWell(
+        onTap: () => setState(() => _selectedTab = index),
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(
+            color: selected ? primaryGreen : const Color(0xFFECECEC),
             borderRadius: BorderRadius.circular(10),
-            child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              decoration: BoxDecoration(
-                color: selected ? primaryGreen : const Color(0xFFECECEC),
-                borderRadius: BorderRadius.circular(10),
+          ),
+          alignment: Alignment.center,
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                color: selected ? primaryYellow : primaryGreen,
               ),
-              
             ),
           ),
-        );
-      }
+        ),
+      ),
     );
   }
 }
